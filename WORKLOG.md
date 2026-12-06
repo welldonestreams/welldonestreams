@@ -9,6 +9,12 @@ entry — never below the `## Entry template` section at the bottom.**
 
 ## Entries
 
+- 2026-12-05 - Audited Card Lab against the Collectr export and fixed product-ID
+  shopping, shared ownership allocation, price refresh, partial imports, local
+  save failures, and review-panel mobile overflow. Removed unverified promo
+  identifiers without changing owned quantities. See HERMES-CARD-LAB-REVIEW.md
+  for regression commands, deployment distinctions, and remaining limits.
+
 - 2026-12-05 — Card Lab moved to `/onepiece/` with the existing deck converter
   retained. The published collection is sourced from the owner-provided
   Collectr export; unconfirmed purchase records stay in a separate review
