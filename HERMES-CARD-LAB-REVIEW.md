@@ -128,3 +128,30 @@ Hancock, Rob Lucci, Uta, and an unnamed alternate art. Do not invent their art.
 The app is not a full tournament legality validator and does not synchronize
 browser-local decks between devices. The review queue still requires the owner.
 No claim is made that every third-party deck-list syntax is supported.
+
+## Publication evidence
+
+- Card Lab runtime changes are in `cf9eec9` (the other active agent committed the
+  shared edits). Its live HTML uses the `20261205-mass-entry2` asset version.
+  Live deck script, catalog, collection, and CSS match the checkout; the live
+  browser regression passes, and `/deck-converter/` returns a 301 to `/onepiece/`.
+- The Plex Worker deployment is active at 100%, version
+  `85aad5e9-df95-4f08-a33e-e93e7fbf1d1f`. Account API source inspection confirms
+  the independent XML attribute parser. The existing route was retained; the
+  token cannot edit zone routes. No real invitation was sent during testing.
+- The chess runtime is updated, 77 daily pages were rebuilt from stored grades,
+  and the site was deployed as version `5cca1a82-2271-4aaf-98c4-72d0fa31b87b`.
+  A live HTTP fetch confirms the new palette. The latest generated report was
+  committed and pushed as `98b8fcd`; the color regression fix is `7e9a7dd`.
+- Finance CSS is installed in the running authenticated dashboard and its local
+  replacement image, with original stylesheet/image preserved for rollback.
+  SHA-256: `810165a4d9693cccf5f2fa94784227612c918140dea406be81b4de480317361b`.
+  Its unauthenticated stylesheet request still returns 401. Visual finance
+  checks used local demo data, not the owner's account data.
+- The finance, public Money, and Worker remote heads match their reviewed
+  commits. Private Money remains committed locally without a remote. The public
+  desktop installer was not rebuilt. All workspace repositories were clean at
+  the final inventory before this evidence note.
+- This guide was copied directly into the existing Hermes backend data directory
+  and checked by SHA-256. It is reference material; no chat was sent and no
+  separate Hermes setup was created.
