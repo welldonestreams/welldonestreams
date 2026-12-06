@@ -9,6 +9,11 @@ entry — never below the `## Entry template` section at the bottom.**
 
 ## Entries
 
+- 2026-12-05 — Card Lab moved to `/onepiece/` with the existing deck converter
+  retained. The published collection is sourced from the owner-provided
+  Collectr export; unconfirmed purchase records stay in a separate review
+  list and do not affect owned totals.
+
 - 2026-11-13 — `/deck-converter/` also prepares a One Piece TCGplayer Mass Entry
   list with quantities, English card names and set codes, while retaining the
   OPTCGSim output. The offline card-name snapshot comes from OPlay's public
@@ -62,7 +67,6 @@ entry — never below the `## Entry template` section at the bottom.**
   rename/delete) with isolated localStorage namespaces, so a whole shop can
   share the trainer without mixing progress. No backend or accounts; data
   remains on-device. Export/import stays per profile.
-
 - 2026-09-24 — Public-site readiness: added a custom missing-page response,
   page-specific metadata, a sitemap, and plain-language terms. Static response
   headers now block framing and object embeds while retaining the site's

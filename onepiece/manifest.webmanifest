@@ -1,0 +1,18 @@
+{
+  "name": "One Piece Card Lab",
+  "short_name": "One Piece",
+  "description": "Track your One Piece cards, check decks against your collection, and export deck lists.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#06101c",
+  "theme_color": "#07111f",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

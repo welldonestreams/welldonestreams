@@ -1,0 +1,3 @@
+/deck-converter /onepiece/ 301
+/deck-converter/ /onepiece/ 301
+/deck-converter/* /onepiece/:splat 301

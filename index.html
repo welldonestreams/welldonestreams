@@ -28,7 +28,7 @@
     }
 
     [data-mode="light"] {
-      --bg:#f6f4ef; --surface:#fffdf8; --surface-2:#eee9df;
+      --bg:#fafbf9; --surface:#ffffff; --surface-2:#f0f3f0;
       --text:#111827; --text-dim:#6b7280; --border:#d9d3c7;
       --accent-text-on:#fff; --shadow-base:none; --shadow-hover:none;
     }
@@ -78,11 +78,12 @@
     .casino-link { display:inline-flex; align-items:center; justify-content:center; border:0; background:transparent; padding:0; margin-left:-4px; transition:transform .2s; }
     .casino-link:hover { transform:scale(1.08); text-decoration:none; }
     .casino-link img { width:104px; height:104px; border-radius:50%; object-fit:contain; filter:drop-shadow(0 2px 4px rgba(0,0,0,.2)); }
+    .casino-link-fallback { width:104px; height:104px; display:grid; place-items:center; border:1px solid var(--border); border-radius:50%; background:var(--surface); color:var(--accent); font-size:.85rem; font-weight:800; }
 
-    .hero { text-align:center; padding:50px 0 24px; margin-bottom:18px; }
+    .hero { text-align:left; padding:50px 0 24px; margin-bottom:18px; max-width:760px; }
     .hero h1 { font-size:3rem; letter-spacing:-.04em; line-height:1.1; margin-bottom:16px; font-weight:800; }
     .hero h1 span { color:var(--accent); }
-    .hero > p { font-size:1.15rem; color:var(--text-dim); max-width:600px; margin:16px auto 6px; }
+    .hero > p { font-size:1.15rem; color:var(--text-dim); max-width:600px; margin:16px 0 6px; }
     #stage1 { margin-top:0; }
     section { margin-top:56px; }
     h2 { font-size:1.6rem; font-weight:800; letter-spacing:-.03em; margin-bottom:12px; display:flex; align-items:baseline; gap:10px; }
@@ -167,14 +168,14 @@
     }
   </style>
 </head>
-<body data-mode="light" data-palette="gold">
+  <body data-mode="light" data-palette="gold">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
     <div class="brand">Well Done <span>Streams</span></div>
     <div class="controls">
       <button class="pill" id="modeBtn">Dark Mode</button>
       <button class="pill" id="themeBtn" aria-haspopup="dialog">Change Theme</button>
-      <a href="/casino.html" title="Casino" class="casino-link"><img src="pokerchipnew.svg" alt="Casino" onerror="this.outerHTML='<span style=\'font-size:44px\'>🪙</span>'"></a>
+      <a href="/casino.html" title="Casino" class="casino-link"><img src="pokerchipnew.svg" alt="Casino" onerror="this.outerHTML='<span class=\'casino-link-fallback\'>Casino</span>'"></a>
     </div>
   </header>
 

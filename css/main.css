@@ -1,10 +1,10 @@
 /* ============================================================================
    WellDoneBets — core system
    A private back-room lounge. Warm blacks, ember gold, real felt.
-   Type: Big Shoulders Display (signage) / Outfit (body) / Space Mono (money)
+   Type: Big Shoulders Display (signage) / Outfit (interface and values)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Outfit:wght@400;500;600;700&family=Space+Mono:wght@700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Outfit:wght@400;500;600;700&display=swap');
 
 :root {
   /* --- surfaces: warm-shifted blacks, like a dim room --- */
@@ -34,7 +34,7 @@
   /* --- type --- */
   --display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
   --body:    'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --money:   'Space Mono', ui-monospace, 'SF Mono', monospace;
+  --money:   var(--body);
 
   /* --- rhythm --- */
   --r-sm: 10px;

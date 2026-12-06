@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="Browse an owned One Piece Card Game collection or convert OPlay decks for OPTCGSim and TCGplayer.">
+  <title>One Piece Card Lab</title>
+  <link rel="canonical" href="https://welldonestreams.com/onepiece/">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="converter.js" defer></script>
+  <script src="card-names.js" defer></script>
+  <script src="collection-model.js" defer></script>
+  <script src="collection-data.js" defer></script>
+  <script src="card-catalog.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="collection-app.js" defer></script>
+  <script src="deck-app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="brand-mark" aria-hidden="true">
+        <span class="card card-back"></span>
+        <span class="card card-front">×</span>
+      </div>
+      <div>
+        <p class="eyebrow">ONE PIECE CARD GAME</p>
+        <h1>Card <span class="hero-accent">Lab</span></h1>
+        <p class="subtitle">Owned collection and deck tools in one place.</p>
+      </div>
+    </header>
+
+    <nav class="view-tabs" aria-label="Card tools">
+      <button type="button" class="view-tab" data-view="collection" aria-controls="collection-view" aria-pressed="true">
+        <span>Collection</span><strong id="collection-tab-total">697</strong>
+      </button>
+      <button type="button" class="view-tab" data-view="deck" aria-controls="deck-view" aria-pressed="false">
+        <span>Deck builder</span><strong id="deck-tab-total">0</strong>
+      </button>
+      <button type="button" class="view-tab" data-view="converter" aria-controls="converter-view" aria-pressed="false">
+        <span>Deck converter</span><strong>→</strong>
+      </button>
+    </nav>
+
+    <div id="converter-view" data-view-panel="converter">
+      <section class="panel input-panel" aria-labelledby="input-title">
+        <div class="panel-heading">
+          <div>
+            <span class="step">01</span>
+            <h2 id="input-title">OPlay deck</h2>
+          </div>
+          <button class="text-button" id="paste-button" type="button">Paste</button>
+        </div>
+
+        <label class="sr-only" for="deck-input">OPlay deck-builder link or deck code</label>
+        <textarea id="deck-input" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste an OPlay deck link or raw d code"></textarea>
+        <p class="field-hint">Works with full deck-builder URLs and raw <code>d</code> codes.</p>
+        <div id="error" class="error" role="alert" aria-live="polite" hidden></div>
+        <button class="primary-button" id="convert-button" type="button">
+          <span>Convert deck</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </section>
+
+      <section class="panel output-panel" id="result" aria-labelledby="output-title" hidden>
+        <div class="panel-heading">
+          <div>
+            <span class="step">02</span>
+            <h2 id="output-title">OPTCGSim deck</h2>
+          </div>
+          <span class="status-pill" id="deck-status">Ready</span>
+        </div>
+
+        <div class="stats" aria-label="Deck totals">
+          <div><strong id="leader-count">1</strong><span>Leader</span></div>
+          <div><strong id="deck-count">50</strong><span>Deck</span></div>
+          <div><strong id="entry-count">0</strong><span>Lines</span></div>
+        </div>
+
+        <label class="sr-only" for="deck-output">Converted OPTCGSim deck text</label>
+        <textarea id="deck-output" rows="16" readonly spellcheck="false"></textarea>
+        <button class="primary-button copy-button" id="copy-button" type="button">
+          <span id="copy-label">Copy for OPTCGSim</span>
+          <span aria-hidden="true">⧉</span>
+        </button>
+        <div class="mass-entry-actions">
+          <button class="secondary-button" id="tcgplayer-button" type="button">
+            <span id="tcgplayer-label">Copy for TCGplayer Mass Entry</span>
+            <span aria-hidden="true">⧉</span>
+          </button>
+          <a href="https://www.tcgplayer.com/massentry" target="_blank" rel="noopener noreferrer">Open Mass Entry ↗</a>
+        </div>
+        <p class="field-hint" id="tcgplayer-hint">Copy the list, select One Piece Card Game on TCGplayer, then paste it. Check printing and matches before buying.</p>
+        <p class="mass-entry-warning" id="tcgplayer-warning" role="status" hidden></p>
+        <details class="mass-entry-preview" id="tcgplayer-preview">
+          <summary>Preview TCGplayer list</summary>
+          <label class="sr-only" for="tcgplayer-output">TCGplayer Mass Entry card list</label>
+          <textarea id="tcgplayer-output" rows="12" readonly spellcheck="false"></textarea>
+        </details>
+      </section>
+
+      <footer>
+        <p>Conversion happens entirely on your device.</p>
+        <button class="sample-button" id="sample-button" type="button">Try the Rocks.D.Xebec example</button>
+      </footer>
+    </div>
+
+    <div id="collection-view" data-view-panel="collection" hidden>
+      <section class="collection-hero" aria-labelledby="collection-title">
+        <div>
+          <p class="eyebrow">OWNED CARDS</p>
+          <h2 id="collection-title">The collection</h2>
+          <p id="collection-source">Collection and quantities from the Collectr export. Review purchases stay outside owned totals.</p>
+        </div>
+        <button class="primary-button compact-button" id="import-open" type="button">
+          <span>Add cards</span><span aria-hidden="true">＋</span>
+        </button>
+      </section>
+
+      <section class="collection-stats" aria-label="Collection totals">
+        <div><strong id="collection-total">697</strong><span>cards owned</span></div>
+        <div><strong id="collection-unique">222</strong><span>unique entries</span></div>
+        <button type="button" id="review-jump"><strong id="review-count">36</strong><span>need review</span></button>
+      </section>
+
+      <section class="collection-controls" aria-label="Collection filters">
+        <label class="search-box" for="collection-search">
+          <span aria-hidden="true">⌕</span>
+          <span class="sr-only">Search the collection</span>
+          <input id="collection-search" type="search" placeholder="Search name or card ID" autocomplete="off">
+        </label>
+        <label class="select-box" for="set-filter">
+          <span>Set</span>
+          <select id="set-filter"><option value="All">All sets</option></select>
+        </label>
+        <div class="color-filters" id="color-filters" aria-label="Filter by color"></div>
+      </section>
+
+      <p class="results-line" id="results-line" aria-live="polite"></p>
+      <div id="collection-groups"></div>
+
+      <section class="review-panel" id="review-panel" aria-labelledby="review-title">
+        <div class="panel-heading">
+          <div>
+            <span class="step">REVIEW</span>
+            <h2 id="review-title">Needs Review</h2>
+          </div>
+          <span class="status-pill warning"><span id="review-panel-count">36</span> items</span>
+        </div>
+        <p class="review-intro">These purchases are not counted as owned. Confirm the exact printing and quantity against your cards before adding them.</p>
+        <div id="review-list"></div>
+      </section>
+    </div>
+
+    <div id="deck-view" data-view-panel="deck" hidden>
+      <section class="deck-topbar" aria-labelledby="deck-title">
+        <div>
+          <p class="eyebrow">DECK WORKSPACE</p>
+          <h2 id="deck-title">Build and check a deck</h2>
+          <p>Saved decks stay in this browser. Importing a list never changes your collection.</p>
+        </div>
+        <div class="deck-top-actions">
+          <button type="button" class="secondary-button" id="deck-import-open">Import list</button>
+          <button type="button" class="primary-button compact-button" id="deck-new"><span>New deck</span><span aria-hidden="true">＋</span></button>
+        </div>
+      </section>
+      <div class="deck-toolbar">
+        <label class="select-box" for="deck-select"><span>Deck</span><select id="deck-select"></select></label>
+        <button type="button" class="text-button" id="deck-price-refresh">Refresh price snapshot</button>
+        <span id="deck-price-status" role="status">Market estimate dated <span id="deck-price-date"></span></span>
+      </div>
+      <div class="deck-layout">
+        <section class="deck-library" aria-labelledby="deck-library-title">
+          <div class="deck-section-heading"><div><h3 id="deck-library-title">Card library</h3><span id="deck-catalog-count"></span></div></div>
+          <label class="search-box" for="deck-card-search"><span aria-hidden="true">⌕</span><span class="sr-only">Search all cards</span><input id="deck-card-search" type="search" placeholder="Name or card ID" autocomplete="off"></label>
+          <label class="select-box deck-set-filter" for="deck-set-filter"><span>Set</span><select id="deck-set-filter"><option value="All">All sets</option></select></label>
+          <p class="deck-library-hint">Select a card to add it. Leader cards can be assigned separately.</p>
+          <div id="deck-card-results" class="deck-card-results"></div>
+          <button type="button" class="secondary-button deck-more" id="deck-load-more" hidden>Show more cards</button>
+        </section>
+        <section class="deck-editor" aria-labelledby="deck-editor-title">
+          <div class="deck-editor-heading">
+            <label class="deck-name-field" for="deck-name"><span class="eyebrow">DECK NAME</span><input id="deck-name" type="text" maxlength="60" value="New deck"></label>
+            <button type="button" class="icon-button" id="deck-delete" aria-label="Delete this deck">×</button>
+          </div>
+          <div class="deck-metrics">
+            <div><strong id="deck-main-count">0 / 50</strong><span>Main deck</span></div>
+            <div><strong id="deck-owned-count">0</strong><span>Owned in deck</span></div>
+            <div><strong id="deck-missing-count">0</strong><span>Needed</span></div>
+            <div><strong id="deck-missing-cost">$0.00</strong><span>Est. missing value</span></div>
+          </div>
+          <div class="deck-leader-row"><div><strong>Leader</strong><span id="deck-leader-hint">Choose a leader from the card library.</span></div><div id="deck-leader-card"></div></div>
+          <div class="deck-list-heading"><h3 id="deck-editor-title">Main deck</h3><span id="deck-entry-count">0 cards</span></div>
+          <div id="deck-main-list" class="deck-main-list"></div>
+          <div class="deck-empty" id="deck-empty">Search for cards and press Add. This deck will not affect your collection.</div>
+          <div class="deck-export-actions">
+            <button type="button" class="secondary-button" id="deck-export-sim">Export OPTCGSim</button>
+            <button type="button" class="secondary-button" id="deck-export-oplay">Export OPlay</button>
+            <a class="primary-button deck-mass-entry" id="deck-mass-entry" href="#" target="_blank" rel="noopener noreferrer">Buy missing cards · TCGplayer</a>
+          </div>
+          <p class="deck-price-note">Prices are estimates, not checkout totals. TCGplayer confirms current listings and cart total.</p>
+          <div class="deck-export-feedback" id="deck-export-feedback" role="status" hidden></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <dialog class="app-dialog" id="import-dialog" aria-labelledby="import-title">
+    <div class="dialog-shell">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">SCAN IMPORT</p>
+          <h2 id="import-title">Add identified cards</h2>
+        </div>
+        <button class="icon-button" id="import-close" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="import-form">
+        <p class="dialog-copy">Paste one card ID per line. Quantity-first lines such as <code>4 OP01-001</code> also work. Re-importing the same batch will not double-count it.</p>
+        <label class="sr-only" for="import-input">Card IDs and quantities</label>
+        <textarea id="import-input" rows="9" placeholder="OP01-001&#10;2 OP02-089" spellcheck="false" autocapitalize="characters"></textarea>
+        <div class="error" id="import-error" role="alert" hidden></div>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="import-paste" type="button">Paste</button>
+          <button class="primary-button compact-button" id="import-save" type="submit"><span>Add to collection</span><span>→</span></button>
+        </div>
+      </form>
+      <p class="local-save-note">Scan imports and custom cards are saved only in this browser.</p>
+      <details class="custom-card-details">
+        <summary>Add a custom card or printing</summary>
+        <form id="custom-card-form">
+          <div class="custom-card-fields">
+            <label>Card ID <input id="custom-card-code" type="text" maxlength="24" placeholder="OP18-001" autocomplete="off"></label>
+            <label>Card name <input id="custom-card-name" type="text" maxlength="80" placeholder="Card name" required></label>
+            <label>Set / printing <input id="custom-card-set" type="text" maxlength="80" placeholder="Set name or alternate art"></label>
+            <label>Quantity <input id="custom-card-quantity" type="number" min="1" max="999" value="1" required></label>
+          </div>
+          <input id="custom-card-image" type="file" accept="image/*" hidden>
+          <div class="image-drop" id="custom-card-drop" role="button" tabindex="0" aria-label="Choose or drop a card image">
+            <img id="custom-card-preview" alt="Card image preview" hidden>
+            <span id="custom-card-drop-label">Drop a card image here, or click to choose a file</span>
+          </div>
+          <div class="custom-card-actions"><button type="button" class="text-button" id="custom-card-clear-image">Use catalog image</button><button type="submit" class="secondary-button">Save custom card here</button></div>
+          <div class="error" id="custom-card-error" role="alert" hidden></div>
+        </form>
+      </details>
+      <details class="import-history">
+        <summary>Imported scan batches</summary>
+        <div id="import-history"></div>
+        <button class="danger-button" id="import-clear" type="button">Clear local scan imports</button>
+      </details>
+    </div>
+  </dialog>
+
+  <dialog class="app-dialog card-dialog" id="card-dialog" aria-labelledby="card-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow" id="card-dialog-code"></p>
+          <h2 id="card-dialog-title"></h2>
+        </div>
+        <button class="icon-button" id="card-dialog-close" aria-label="Close">×</button>
+      </div>
+      <div id="card-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <dialog class="app-dialog" id="deck-import-dialog" aria-labelledby="deck-import-title">
+    <form method="dialog" class="dialog-shell" id="deck-import-form">
+      <div class="dialog-heading"><div><p class="eyebrow">DECK IMPORT</p><h2 id="deck-import-title">Import a deck list</h2></div><button class="icon-button" id="deck-import-close" type="button" aria-label="Close">×</button></div>
+      <p class="dialog-copy">Paste an OPTCGSim list, OPlay link or code, CardKaizoku deck URL, or TCGplayer Mass Entry list. Imported cards stay in this deck only.</p>
+      <label class="sr-only" for="deck-import-input">Deck list, link, or code</label>
+      <textarea id="deck-import-input" rows="10" placeholder="4xOP01-001&#10;4xOP01-016" spellcheck="false" autocapitalize="off"></textarea>
+      <div class="error" id="deck-import-error" role="alert" hidden></div>
+      <div class="dialog-actions"><button type="button" class="secondary-button" id="deck-import-paste">Paste</button><button type="submit" class="primary-button compact-button"><span>Import deck</span><span aria-hidden="true">→</span></button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4a7fb1953da74250862e91e012984434","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
