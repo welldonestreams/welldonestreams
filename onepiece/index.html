@@ -10,15 +10,15 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css">
-  <script src="converter.js" defer></script>
-  <script src="card-names.js" defer></script>
-  <script src="collection-model.js" defer></script>
-  <script src="collection-data.js" defer></script>
-  <script src="card-catalog.js" defer></script>
-  <script src="app.js" defer></script>
-  <script src="collection-app.js" defer></script>
-  <script src="deck-app.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261205-mass-entry2">
+  <script src="converter.js?v=20261205-mass-entry2" defer></script>
+  <script src="card-names.js?v=20261205-mass-entry2" defer></script>
+  <script src="collection-model.js?v=20261205-mass-entry2" defer></script>
+  <script src="collection-data.js?v=20261205-mass-entry2" defer></script>
+  <script src="card-catalog.js?v=20261205-mass-entry2" defer></script>
+  <script src="app.js?v=20261205-mass-entry2" defer></script>
+  <script src="collection-app.js?v=20261205-mass-entry2" defer></script>
+  <script src="deck-app.js?v=20261205-mass-entry2" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -92,7 +92,7 @@
             <span id="tcgplayer-label">Copy for TCGplayer Mass Entry</span>
             <span aria-hidden="true">⧉</span>
           </button>
-          <a href="https://www.tcgplayer.com/massentry" target="_blank" rel="noopener noreferrer">Open Mass Entry ↗</a>
+          <a id="converter-mass-entry" href="https://www.tcgplayer.com/massentry" target="_blank" rel="noopener noreferrer">Open Mass Entry ↗</a>
         </div>
         <p class="field-hint" id="tcgplayer-hint">Copy the list, select One Piece Card Game on TCGplayer, then paste it. Check printing and matches before buying.</p>
         <p class="mass-entry-warning" id="tcgplayer-warning" role="status" hidden></p>
@@ -114,7 +114,7 @@
         <div>
           <p class="eyebrow">OWNED CARDS</p>
           <h2 id="collection-title">The collection</h2>
-          <p id="collection-source">Collection and quantities from the Collectr export. Review purchases stay outside owned totals.</p>
+          <p id="collection-source">Quantities from Collectr, including two sealed packs. Pack contents are not counted as deck cards. Unmatched purchases stay outside owned totals.</p>
         </div>
         <button class="primary-button compact-button" id="import-open" type="button">
           <span>Add cards</span><span aria-hidden="true">＋</span>
@@ -124,7 +124,7 @@
       <section class="collection-stats" aria-label="Collection totals">
         <div><strong id="collection-total">697</strong><span>cards owned</span></div>
         <div><strong id="collection-unique">222</strong><span>unique entries</span></div>
-        <button type="button" id="review-jump"><strong id="review-count">36</strong><span>need review</span></button>
+        <button type="button" id="review-jump"><strong id="review-count">37</strong><span>need review</span></button>
       </section>
 
       <section class="collection-controls" aria-label="Collection filters">
@@ -149,9 +149,9 @@
             <span class="step">REVIEW</span>
             <h2 id="review-title">Needs Review</h2>
           </div>
-          <span class="status-pill warning"><span id="review-panel-count">36</span> items</span>
+          <span class="status-pill warning"><span id="review-panel-count">37</span> items</span>
         </div>
-        <p class="review-intro">These purchases are not counted as owned. Confirm the exact printing and quantity against your cards before adding them.</p>
+        <p class="review-intro">Unmatched purchases stay outside owned totals. Identity checks identify an existing collection entry and must not add another copy. Confirm exact printings and quantities against your cards.</p>
         <div id="review-list"></div>
       </section>
     </div>
@@ -202,6 +202,7 @@
             <button type="button" class="secondary-button" id="deck-export-oplay">Export OPlay</button>
             <a class="primary-button deck-mass-entry" id="deck-mass-entry" href="#" target="_blank" rel="noopener noreferrer">Buy missing cards · TCGplayer</a>
           </div>
+          <p id="deck-mass-entry-warning" class="mass-entry-warning" role="status" hidden></p>
           <p class="deck-price-note">Prices are estimates, not checkout totals. TCGplayer confirms current listings and cart total.</p>
           <div class="deck-export-feedback" id="deck-export-feedback" role="status" hidden></div>
         </section>

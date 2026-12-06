@@ -190,24 +190,29 @@
       .join('\n');
   }
 
-  function toTcgplayerMassEntry(decoded, cardNames) {
+  function toTcgplayerMassEntry(decoded) {
+    const productByCode = new Map();
+    const cards = globalThis.OnePieceCardCatalog?.cards || [];
+    cards.forEach((card) => {
+      const code = String(card.code || '').toUpperCase();
+      if (!code || !Number.isInteger(card.tcgplayerProductId)) return;
+      const existing = productByCode.get(code);
+      const isStandard = !/parallel|alternate art|manga|serial/i.test(card.name || '');
+      if (!existing || (isStandard && existing.isAlternate)) {
+        productByCode.set(code, { id: card.tcgplayerProductId, isAlternate: !isStandard });
+      }
+    });
     const unresolved = [];
     const text = [decoded.leader, ...decoded.deck]
       .filter(Boolean)
       .map(({ code, quantity }) => {
-        const name = cardNames[code];
-        if (!name) {
+        const product = productByCode.get(String(code || '').toUpperCase());
+        if (!product) {
           if (!unresolved.includes(code)) unresolved.push(code);
-          return `${quantity} ${code}`;
+          return '';
         }
-        const match = code.match(/^(OP|ST|EB|PRB)(\d{2})-(\d{3})$/);
-        if (!match) return `${quantity} ${name} ${code}`;
-        const [, prefix, set, number] = match;
-        const setCode = prefix === 'OP' && set === '14' ? 'OP14-EB04'
-          : prefix === 'ST' || prefix === 'PRB' ? `${prefix}-${set}`
-            : `${prefix}${set}`;
-        return `${quantity} ${name} [${setCode}] ${number}`;
-      }).join('\n');
+        return `${quantity}-${product.id}`;
+      }).filter(Boolean).join('||');
     return { text, unresolved };
   }
 

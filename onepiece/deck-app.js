@@ -47,7 +47,7 @@ function loadDeckState() {
 function loadPriceOverrides() {
   try {
     const stored = JSON.parse(localStorage.getItem(DECK_PRICE_STORAGE_KEY) || 'null');
-    return stored && typeof stored.prices === 'object' ? stored : { prices: {}, updatedOn: '' };
+    return stored && stored.prices && typeof stored.prices === 'object' ? stored : { prices: {}, updatedOn: '' };
   } catch (_) {
     return { prices: {}, updatedOn: '' };
   }
@@ -83,7 +83,8 @@ function chooseCardVersion(code) {
 
 function currentPrice(card) {
   const override = priceOverrides.prices[card.id];
-  return override && Number.isFinite(Number(override.marketPrice)) ? Number(override.marketPrice) : Number(card.marketPrice) || 0;
+  const value = override?.marketPrice ?? card.marketPrice;
+  return value !== null && value !== '' && Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : null;
 }
 
 function activeOwnedCounts() {
@@ -263,6 +264,7 @@ function renderDeckEditor() {
   if (deckSelect.value !== deck.id) deckSelect.value = deck.id;
   if (document.activeElement !== deckName) deckName.value = deck.name || '';
   const owned = activeOwnedCounts();
+  const available = new Map(owned);
   const leader = deck.leaderId ? cardForDeckItem(deck.leaderId, deckCatalogById.get(deck.leaderId)?.code) : null;
   const leaderPanel = document.querySelector('#deck-leader-card');
   leaderPanel.replaceChildren();
@@ -283,56 +285,57 @@ function renderDeckEditor() {
   let total = 0;
   let ownedTotal = leader && (owned.get(leader.code.toUpperCase()) || 0) > 0 ? 1 : 0;
   let missing = leader && !(owned.get(leader.code.toUpperCase()) || 0) ? 1 : 0;
-  let missingCost = leader && missing ? currentPrice(leader) : 0;
+  let missingCost = leader && missing ? (currentPrice(leader) || 0) : 0;
+  let unpriced = leader && missing && currentPrice(leader) === null ? 1 : 0;
+  if (leader) available.set(leader.code.toUpperCase(), Math.max(0, (available.get(leader.code.toUpperCase()) || 0) - 1));
   const entries = Object.entries(deck.cards || {})
     .map(([id, quantity]) => ({ card: cardForDeckItem(id, id), quantity: Number(quantity) || 0 }))
     .filter((item) => item.quantity > 0)
     .sort((a, b) => a.card.code.localeCompare(b.card.code, undefined, { numeric: true }) || a.card.name.localeCompare(b.card.name));
   entries.forEach(({ card, quantity }) => {
-    const ownedCount = owned.get(String(card.code).toUpperCase()) || 0;
+    const key = String(card.code).toUpperCase();
+    const ownedCount = available.get(key) || 0;
+    available.set(key, Math.max(0, ownedCount - quantity));
     const needed = Math.max(0, quantity - ownedCount);
     total += quantity;
     ownedTotal += quantity - needed;
     missing += needed;
-    missingCost += needed * currentPrice(card);
+    missingCost += needed * (currentPrice(card) || 0);
+    if (needed && currentPrice(card) === null) unpriced += needed;
     deckMainList.append(makeDeckCardRow(card, quantity, ownedCount));
   });
   document.querySelector('#deck-main-count').textContent = `${total} / 50`;
   document.querySelector('#deck-main-count').classList.toggle('over-limit', total > 50);
   document.querySelector('#deck-owned-count').textContent = ownedTotal;
   document.querySelector('#deck-missing-count').textContent = missing;
-  document.querySelector('#deck-missing-cost').textContent = `$${missingCost.toFixed(2)}`;
+  document.querySelector('#deck-missing-cost').textContent = `$${missingCost.toFixed(2)}${unpriced ? ' + unknown' : ''}`;
   document.querySelector('#deck-entry-count').textContent = `${total} cards · ${entries.length} printings`;
   document.querySelector('#deck-empty').hidden = entries.length > 0;
   renderMassEntryLink(deck, entries, owned);
 }
 
 function makeTcgEntry(card, quantity) {
-  const code = String(card.code || '').toUpperCase();
-  const match = code.match(/^(OP|ST|EB|PRB)(\d{2})-(\d{3})$/);
-  const setTag = match ? (match[1] === 'ST' || match[1] === 'PRB' ? `${match[1]}-${match[2]}` : `${match[1]}${match[2]}`) : card.setCode;
-  const suffix = match ? ` ${match[3]}` : '';
-  return `${quantity} ${card.name.replace(/ \((?:Parallel|Alternate Art)\)$/i, '')} [${setTag}]${suffix}`;
+  return Number.isInteger(card.tcgplayerProductId) ? `${quantity}-${card.tcgplayerProductId}` : '';
 }
 
 function renderMassEntryLink(deck, entries, owned) {
+  const available = new Map(owned);
   const missing = [];
-  if (deck.leaderId) {
-    const leader = cardForDeckItem(deck.leaderId, deckCatalogById.get(deck.leaderId)?.code);
-    if (!(owned.get(leader.code.toUpperCase()) || 0)) missing.push({ card: leader, quantity: 1 });
-  }
-  entries.forEach(({ card, quantity }) => {
-    const needed = Math.max(0, quantity - (owned.get(String(card.code).toUpperCase()) || 0));
-    if (needed) missing.push({ card, quantity: needed });
+  const items = [...entries];
+  if (deck.leaderId) items.unshift({card: cardForDeckItem(deck.leaderId, deck.leaderId), quantity: 1});
+  items.forEach(({card, quantity}) => {
+    const code = String(card.code).toUpperCase();
+    const count = available.get(code) || 0;
+    const needed = Math.max(0, quantity - count);
+    available.set(code, Math.max(0, count - quantity));
+    if (needed) missing.push({card, quantity: needed});
   });
-  const merged = new Map();
-  missing.forEach(({ card, quantity }) => {
-    const key = `${card.code}|${card.name}|${card.setCode}`;
-    const current = merged.get(key);
-    if (current) current.quantity += quantity;
-    else merged.set(key, { card, quantity });
-  });
-  const text = [...merged.values()].map(({ card, quantity }) => makeTcgEntry(card, quantity)).join('||');
+  const unresolved = missing.filter(({card}) => !Number.isInteger(card.tcgplayerProductId));
+  const ready = missing.filter(({card}) => Number.isInteger(card.tcgplayerProductId));
+  const text = ready.map(({card, quantity}) => makeTcgEntry(card, quantity)).join('||');
+  const warning = document.querySelector('#deck-mass-entry-warning');
+  warning.hidden = !unresolved.length;
+  warning.textContent = unresolved.length ? `Not included in Mass Entry: ${unresolved.map(({card, quantity}) => `${quantity}x ${card.code} (${card.name})`).join('; ')}. No verified product ID for these printings. Search TCGplayer manually.` : '';
   const link = document.querySelector('#deck-mass-entry');
   const url = new URL('https://www.tcgplayer.com/massentry');
   url.searchParams.set('productline', 'One Piece Card Game');
@@ -340,7 +343,7 @@ function renderMassEntryLink(deck, entries, owned) {
   link.href = url.href;
   link.classList.toggle('is-disabled', !text);
   link.setAttribute('aria-disabled', String(!text));
-  link.textContent = text ? `Buy ${missing.reduce((sum, item) => sum + item.quantity, 0)} missing · TCGplayer` : 'Nothing missing · TCGplayer';
+  link.textContent = text ? `Buy ${ready.reduce((sum, item) => sum + item.quantity, 0)} missing - TCGplayer` : missing.length ? 'Missing cards need product matching' : 'Nothing missing - TCGplayer';
 }
 
 function showDeckFeedback(message) {
@@ -412,6 +415,7 @@ function parseTcgNameLine(line) {
 function parseDeckLines(text) {
   const deck = new Map();
   const add = (code, quantity, id = '') => {
+    if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 999) throw new Error('Card quantities must be whole numbers from 1 to 999.');
     const card = id ? cardForDeckItem(id, code) : chooseCardVersion(code);
     const key = card.id;
     deck.set(key, (deck.get(key) || 0) + quantity);
@@ -420,12 +424,22 @@ function parseDeckLines(text) {
   const errors = [];
   lines.forEach((line) => {
     if (/^(leader|deck|main deck|sideboard|name)\s*:/i.test(line)) return;
-    const cardKaizoku = line.match(/^\s*(\d+)\s*x\s*([A-Z]{1,5}\d{0,3}-\d{1,4}[A-Z0-9_]*)\s*(?:@\d+)?\s*$/i);
+    const productLine = line.match(/^(\d+)-(\d+)$/);
+    if (productLine) {
+      const matches = deckCatalog.filter(card => card.tcgplayerProductId === Number(productLine[2]));
+      if (matches.length === 1 && Number(productLine[1]) > 0) add(matches[0].code, Number(productLine[1]), matches[0].id);
+      else errors.push(`Cannot resolve TCGplayer product ${productLine[2]}.`);
+      return;
+    }
+    const cardKaizoku = line.match(/^\s*(\d+)\s*x\s*([A-Z]{1,5}\d{0,3}-\d{1,4}[A-Z0-9_]*)\s*(?:@(\d+))?\s*$/i);
     const codeLine = line.match(/^\s*(\d+)\s*x?\s*([A-Z]{1,5}\d{0,3}-\d{1,4}[A-Z0-9_]*)\s*$/i);
     const trailingCode = line.match(/^\s*([A-Z]{1,5}\d{0,3}-\d{1,4}[A-Z0-9_]*)\s+(\d+)\s*$/i);
     const found = cardKaizoku || codeLine;
     if (found) {
-      add(found[2].toUpperCase(), Number(found[1]));
+      if (Number(found[1]) < 1) { errors.push('Card quantities must be positive.'); return; }
+      const product = found[3] ? deckCatalog.find(card => card.tcgplayerProductId === Number(found[3]) && card.code === found[2].toUpperCase()) : null;
+      if (found[3] && !product) { errors.push(`Cannot resolve printing ${found[2]}@${found[3]}.`); return; }
+      add(found[2].toUpperCase(), Number(found[1]), product?.id);
       return;
     }
     if (trailingCode) {
@@ -464,6 +478,7 @@ function decodeImportedDeck(rawText) {
     return { leaderId: '', explicitLeaderCode: decoded.leader?.code || '', cards: decoded.deck };
   }
   const parsed = parseDeckLines(raw);
+  if (parsed.errors.length) throw new Error(parsed.errors.join(' '));
   if (!parsed.cards.size) throw new Error(parsed.errors[0] || 'No cards were recognized in that list.');
   return { leaderId: '', explicitLeaderCode: '', cards: [...parsed.cards].map(([id, quantity]) => ({ id, code: cardForDeckItem(id, id).code, quantity })), errors: parsed.errors };
 }
@@ -529,7 +544,6 @@ async function refreshDeckPrices() {
     });
     priceOverrides = { prices, updatedOn: latest || OnePieceCardCatalog.updatedOn };
     localStorage.setItem(DECK_PRICE_STORAGE_KEY, JSON.stringify(priceOverrides));
-    document.querySelector('#deck-price-date').textContent = priceOverrides.updatedOn;
     status.textContent = `Updated from market data · ${priceOverrides.updatedOn}`;
     renderDeckCatalog();
     renderDeckEditor();
@@ -550,7 +564,8 @@ deckSelect.addEventListener('change', () => {
 deckName.addEventListener('input', () => {
   currentDeck().name = deckName.value.trim() || 'Untitled deck';
   saveDeckState();
-  renderDeckSelector();
+  const option = [...deckSelect.options].find(option => option.value === currentDeck().id);
+  if (option) option.textContent = currentDeck().name;
   deckSelect.value = currentDeck().id;
 });
 deckSearch.addEventListener('input', () => { visibleDeckCards = 48; renderDeckCatalog(); });
@@ -588,3 +603,5 @@ initializeDeckSets();
 renderDeckSelector();
 renderDeckCatalog();
 renderDeckEditor();
+
+window.cardLabDeckReady = true;

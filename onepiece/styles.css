@@ -232,8 +232,9 @@ footer p { margin: 0 0 8px; }
 #review-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 #review-list article { display: flex; gap: 12px; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: rgba(3,13,24,.54); }
 #review-list article > img { width: 58px; aspect-ratio: 5 / 7; flex: 0 0 auto; border-radius: 6px; object-fit: cover; background: #0a1726; }
-#review-list .review-content { min-width: 0; flex: 1 1 auto; }
-#review-list article > div { display: flex; justify-content: space-between; gap: 10px; }
+#review-list .review-content { min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; }
+#review-list .review-content > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+#review-list article { min-width: 0; }
 #review-list article strong { font-size: 13px; }
 #review-list article span { flex: 0 0 auto; color: #ffd479; font-size: 10px; font-weight: 800; }
 #review-list p { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.4; }

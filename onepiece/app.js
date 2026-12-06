@@ -39,12 +39,26 @@ function convert() {
   clearError();
   try {
     const converted = OPlayConverter.convertDeckInput(input.value);
-    massEntry = OPlayConverter.toTcgplayerMassEntry(converted.decoded, OPlayCardNames);
+    const items = [converted.decoded.leader, ...converted.decoded.deck].filter(Boolean);
+    const unresolved = [];
+    const lines = items.map(item => {
+      const card = chooseCardVersion(item.code);
+      const line = makeTcgEntry(card, item.quantity);
+      if (!line) unresolved.push(item.code);
+      return line;
+    }).filter(Boolean);
+    massEntry = {text: lines.join('||'), unresolved};
+    const shoppingLink = document.querySelector('#converter-mass-entry');
+    const shoppingUrl = new URL('https://www.tcgplayer.com/massentry');
+    shoppingUrl.searchParams.set('productline', 'One Piece Card Game');
+    shoppingUrl.searchParams.set('c', massEntry.text);
+    shoppingLink.href = shoppingUrl.href;
+    shoppingLink.hidden = !lines.length;
     tcgplayerOutput.value = massEntry.text;
     tcgplayerPreview.open = false;
     tcgplayerWarning.hidden = massEntry.unresolved.length === 0;
     tcgplayerWarning.textContent = massEntry.unresolved.length
-      ? `No card name found for ${massEntry.unresolved.join(', ')}. Those lines use IDs only; check them on TCGplayer before buying.`
+      ? `No verified TCGplayer product for ${massEntry.unresolved.join(', ')}. These cards are excluded from the shopping link; match them manually.`
       : '';
     tcgplayerLabel.textContent = 'Copy for TCGplayer Mass Entry';
     output.value = converted.text;

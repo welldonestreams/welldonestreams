@@ -47,6 +47,7 @@ function setView(view, updateHash = true) {
   });
   document.querySelector('.shell').classList.toggle('collection-active', view === 'collection');
   document.querySelector('.shell').classList.toggle('deck-active', view === 'deck');
+  if (view === 'deck' && window.cardLabDeckReady) renderDeckEditor();
   if (updateHash && window.location.hash !== `#${view}`) history.replaceState(null, '', `#${view}`);
 }
 
@@ -399,7 +400,7 @@ function renderReview() {
     const title = document.createElement('strong');
     title.textContent = item.title;
     const badge = document.createElement('span');
-    badge.textContent = item.quantity ? `${item.quantity} bought · verify` : (item.quantityLabel || 'count unknown');
+    badge.textContent = item.ownedEntryId ? 'Already counted - identify only' : item.quantity ? `${item.quantity} bought · verify` : (item.quantityLabel || 'count unknown');
     heading.append(title, badge);
     const set = document.createElement('p');
     set.textContent = item.setName;
@@ -530,7 +531,13 @@ function saveImport(event) {
   }
 
   importBatches.push({ id, createdAt: new Date().toISOString(), entries: parsed.entries });
-  saveImportBatches();
+  try { saveImportBatches(); }
+  catch (_) {
+    importBatches.pop();
+    importError.textContent = 'This browser could not save the cards. Free some storage and try again.';
+    importError.hidden = false;
+    return;
+  }
   importDialog.close();
   renderCollection();
   showCollectionToast(`${parsed.entries.reduce((sum, entry) => sum + entry.quantity, 0)} cards added`);
