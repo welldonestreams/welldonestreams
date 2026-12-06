@@ -16,6 +16,10 @@
     return normalized.split('-')[0] || 'Unknown';
   }
 
+  function slug(value) {
+    return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'custom';
+  }
+
   function imageForCode(code) {
     const normalized = normalizeCode(code);
     return `${CDN_ROOT}/${getSetCode(normalized)}/${normalized}_EN.webp`;
@@ -54,33 +58,56 @@
     };
   }
 
-  function mergeCards(baseCards, importedEntries, nameCatalog = {}) {
+  function mergeCards(baseCards, importedEntries, nameCatalog = {}, catalog = []) {
     const cards = baseCards.map((card) => ({ ...card }));
-    const byCode = new Map(cards.map((card, index) => [normalizeCode(card.code), index]));
+    // Code-only scans establish ownership, never a particular printing. A code
+    // maps to a catalog identity, so metadata comes from the catalog/baseline
+    // while the specific printing stays unconfirmed.
+    const catalogByCode = new Map();
+    (Array.isArray(catalog) ? catalog : []).forEach((card) => {
+      if (!card || !card.code) return;
+      const key = normalizeCode(card.code);
+      const existing = catalogByCode.get(key);
+      const variant = /parallel|alternate art|manga|serial/i.test(card.name || '');
+      if (!existing || (!variant && /parallel|alternate art|manga|serial/i.test(existing.name || ''))) {
+        catalogByCode.set(key, card);
+      }
+    });
+
+    const pushed = new Map();
 
     importedEntries.forEach(({ code: rawCode, quantity: rawQuantity }) => {
       const code = normalizeCode(rawCode);
       const quantity = Number(rawQuantity) || 0;
       if (!CARD_CODE.test(code) || quantity < 1) return;
 
-      if (byCode.has(code)) {
-        const card = cards[byCode.get(code)];
-        card.quantity = Number(card.quantity || 0) + quantity;
+      if (pushed.has(code)) {
+        cards[pushed.get(code)].quantity += quantity;
         return;
       }
 
-      const setCode = getSetCode(code);
-      byCode.set(code, cards.length);
+      const known = baseCards.find((card) => normalizeCode(card.code) === code);
+      const catalogCard = catalogByCode.get(code);
+      const setDisplayCode = known?.setDisplayCode || getSetCode(code);
+      const setPeer = known
+        ? null
+        : baseCards.find((card) => normalizeCode(card.setDisplayCode || '') === setDisplayCode);
+      const setCode = known?.setCode || setPeer?.setCode || (catalogCard ? slug(catalogCard.setName) : getSetCode(code));
+      pushed.set(code, cards.length);
       cards.push({
+        id: `scan-unconfirmed-${code}`,
         code,
-        name: nameCatalog[code] || code,
+        name: nameCatalog[code] || catalogCard?.name || known?.name || code,
         quantity,
         setCode,
-        setName: setCode,
-        color: 'Unknown',
-        type: 'Unknown',
-        rarity: '',
-        image: imageForCode(code),
+        setName: known?.setName || setPeer?.setName || catalogCard?.setName || setCode,
+        setDisplayCode,
+        color: known?.color || catalogCard?.color || 'Unknown',
+        type: known?.type || catalogCard?.type || 'Unknown',
+        rarity: catalogCard?.rarity || '',
+        image: '',
+        variance: 'Unconfirmed printing',
+        printingStatus: 'unconfirmed',
         addedBy: 'scan-import',
       });
     });

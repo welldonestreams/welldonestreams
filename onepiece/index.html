@@ -10,15 +10,15 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=20261205-mass-entry2">
+  <link rel="stylesheet" href="styles.css?v=20261206-a11y">
   <script src="converter.js?v=20261205-mass-entry2" defer></script>
   <script src="card-names.js?v=20261205-mass-entry2" defer></script>
-  <script src="collection-model.js?v=20261205-mass-entry2" defer></script>
+  <script src="collection-model.js?v=20261206-a11y" defer></script>
   <script src="collection-data.js?v=20261205-mass-entry2" defer></script>
   <script src="card-catalog.js?v=20261205-mass-entry2" defer></script>
   <script src="app.js?v=20261205-mass-entry2" defer></script>
-  <script src="collection-app.js?v=20261205-mass-entry2" defer></script>
-  <script src="deck-app.js?v=20261205-mass-entry2" defer></script>
+  <script src="collection-app.js?v=20261206-a11y" defer></script>
+  <script src="deck-app.js?v=20261206-a11y" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -72,7 +72,7 @@
             <span class="step">02</span>
             <h2 id="output-title">OPTCGSim deck</h2>
           </div>
-          <span class="status-pill" id="deck-status">Ready</span>
+          <span class="status-pill" id="deck-status" role="status">Ready</span>
         </div>
 
         <div class="stats" aria-label="Deck totals">
@@ -208,6 +208,12 @@
         </section>
       </div>
     </div>
+
+    <details class="local-data-note">
+      <summary>Where is my data saved?</summary>
+      <p>Decks, scan imports, custom cards, and price snapshots are stored only in this browser&rsquo;s local storage on this device. They are not synced or backed up automatically, and clearing this site&rsquo;s data removes them.</p>
+      <p>To back up a deck, use <strong>Export OPTCGSim</strong> or <strong>Export OPlay</strong> (they copy text to your clipboard) and paste it into a note or file. Custom card images and collection edits have no export, so record anything you want to keep. <strong>Clear local scan imports</strong> inside &ldquo;Add cards&rdquo; removes only imported batches.</p>
+    </details>
   </main>
 
   <dialog class="app-dialog" id="import-dialog" aria-labelledby="import-title">

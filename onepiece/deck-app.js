@@ -53,12 +53,15 @@ function loadPriceOverrides() {
   }
 }
 
-function saveDeckState() {
+function saveDeckState(nextState = deckState) {
   try {
-    localStorage.setItem(DECK_STORAGE_KEY, JSON.stringify(deckState));
+    localStorage.setItem(DECK_STORAGE_KEY, JSON.stringify(nextState));
+    deckState = nextState;
     document.querySelector('#deck-tab-total').textContent = deckState.decks.length;
+    return true;
   } catch (_) {
     showDeckFeedback('This browser could not save the deck. Free some local storage and try again.');
+    return false;
   }
 }
 
@@ -427,7 +430,12 @@ function parseDeckLines(text) {
     const productLine = line.match(/^(\d+)-(\d+)$/);
     if (productLine) {
       const matches = deckCatalog.filter(card => card.tcgplayerProductId === Number(productLine[2]));
-      if (matches.length === 1 && Number(productLine[1]) > 0) add(matches[0].code, Number(productLine[1]), matches[0].id);
+      const codes = new Set(matches.map(card => String(card.code).toUpperCase()));
+      if (codes.size === 1 && Number(productLine[1]) > 0) {
+        // Multiple catalog printings can represent the same market product.
+        const card = matches.find(card => card.id === card.code) || matches[0];
+        add(card.code, Number(productLine[1]), card.id);
+      }
       else errors.push(`Cannot resolve TCGplayer product ${productLine[2]}.`);
       return;
     }
@@ -469,7 +477,9 @@ function decodeImportedDeck(rawText) {
     const massEntry = url.searchParams.get('c');
     if (massEntry) return decodeImportedDeck(massEntry.replace(/\|\|/g, '\n'));
   }
-  if (/^[12][A-Za-z0-9_-]+$/.test(raw)) {
+  // Compact simulator lines and product entries overlap OPlay's alphabet.
+  const isListEntry = /^\d+\s*x?\s*[A-Z]{1,5}\d{0,3}-\d{1,4}[A-Z0-9_]*$/i.test(raw) || /^\d+-\d+$/.test(raw);
+  if (!isListEntry && /^[12][A-Za-z0-9_-]+$/.test(raw)) {
     const decoded = OPlayConverter.decodeDeckCode(raw);
     return { leaderId: '', explicitLeaderCode: decoded.leader?.code || '', cards: decoded.deck };
   }
@@ -498,7 +508,7 @@ function importDeck(event) {
   deckImportError.hidden = true;
   try {
     const imported = decodeImportedDeck(deckImportInput.value);
-    const deck = createDeck('Imported deck');
+    const deck = { id: makeDeckId(), name: 'Imported deck', leaderId: '', cards: {} };
     if (imported.explicitLeaderCode) {
       const leader = chooseCardVersion(imported.explicitLeaderCode);
       if (String(leader.type).toLowerCase() === 'leader') deck.leaderId = leader.id;
@@ -508,7 +518,10 @@ function importDeck(event) {
       if (String(card.type).toLowerCase() === 'leader' && item.quantity === 1 && !deck.leaderId) deck.leaderId = card.id;
       else if (String(card.type).toUpperCase() !== 'DON!!') deck.cards[card.id] = (Number(deck.cards[card.id]) || 0) + item.quantity;
     });
-    saveDeckState();
+    const nextState = { decks: [...deckState.decks, deck], activeId: deck.id };
+    if (!saveDeckState(nextState)) {
+      throw new Error('This browser could not save the deck. Free some local storage and try again.');
+    }
     renderDeckSelector();
     renderDeckEditor();
     deckImportDialog.close();

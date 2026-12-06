@@ -399,7 +399,12 @@ footer p { margin: 0 0 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Quiet surfaces keep the cards themselves in focus. */
@@ -436,3 +441,45 @@ body::before { display: none; }
 .toast { border-radius: 9px; }
 .deck-library, .deck-editor { border-radius: 13px; }
 .deck-card-results { scrollbar-color: #46655d transparent; }
+
+/* Comfortable targets without changing the quiet card-first layout. */
+button, select, input:not([type="file"]), summary, [role="button"] {
+  min-height: 44px;
+  min-width: 44px;
+}
+.view-tab, .color-chip, .card-add, .leader-pick, .text-button,
+.sample-button, .danger-button, .deck-more,
+.custom-card-fields input, .custom-card-actions .secondary-button,
+.deck-export-actions .secondary-button, .deck-export-actions .primary-button {
+  min-height: 44px;
+}
+.icon-button { width: 44px; height: 44px; flex: 0 0 44px; }
+.deck-stepper button { width: 44px; height: 44px; }
+summary { align-content: center; padding-block: 10px; }
+.mass-entry-preview summary { width: fit-content; max-width: 100%; }
+#review-list a, .mass-entry-actions a { display: inline-flex; align-items: center; min-height: 44px; }
+.deck-catalog-actions { flex-wrap: wrap; }
+
+:is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+/* Keep rings inside scroll containers rather than clipping them at the edge. */
+.color-filters, .deck-card-results { padding: 4px; }
+.search-box input:focus-visible, .select-box select:focus-visible { outline-offset: -2px; }
+
+.local-data-note {
+  margin: 34px 2px 0;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.local-data-note summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 700;
+  list-style-position: inside;
+}
+.local-data-note p { margin: 10px 0 0; }

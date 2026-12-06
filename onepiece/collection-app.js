@@ -101,7 +101,8 @@ function importedEntries() {
 }
 
 function allCards() {
-  return CollectionModel.mergeCards(OnePieceCollection.cards, importedEntries(), OPlayCardNames).concat(customCards);
+  const catalog = window.OnePieceCardCatalog?.cards || [];
+  return CollectionModel.mergeCards(OnePieceCollection.cards, importedEntries(), OPlayCardNames, catalog).concat(customCards);
 }
 
 function catalogCardForCode(code) {
@@ -258,7 +259,7 @@ function makeCard(card) {
   button.type = 'button';
   button.className = 'collection-card';
   button.dataset.cardId = card.id || card.code;
-  button.setAttribute('aria-label', `${card.name}, ${card.code}, ${card.quantity} owned`);
+  button.setAttribute('aria-label', `${card.name}, ${card.code}, ${card.quantity} owned${card.printingStatus === 'unconfirmed' ? ', Unconfirmed printing' : ''}`);
 
   const art = document.createElement('span');
   art.className = 'card-art';
@@ -273,7 +274,8 @@ function makeCard(card) {
   } else {
     const placeholder = document.createElement('span');
     placeholder.className = 'don-placeholder';
-    placeholder.innerHTML = '<strong>DON!!</strong><span>＋1000</span>';
+    if (card.printingStatus === 'unconfirmed') placeholder.textContent = 'Unconfirmed printing';
+    else placeholder.innerHTML = '<strong>DON!!</strong><span>＋1000</span>';
     art.append(placeholder);
   }
 
@@ -443,7 +445,8 @@ function openCardDetails(card) {
   } else {
     const placeholder = document.createElement('div');
     placeholder.className = 'don-placeholder detail-don';
-    placeholder.innerHTML = '<strong>DON!!</strong><span>＋1000</span>';
+    if (card.printingStatus === 'unconfirmed') placeholder.textContent = 'Unconfirmed printing';
+    else placeholder.innerHTML = '<strong>DON!!</strong><span>＋1000</span>';
     layout.append(placeholder);
   }
 
