@@ -484,3 +484,12 @@ summary { align-content: center; padding-block: 10px; }
   list-style-position: inside;
 }
 .local-data-note p { margin: 10px 0 0; }
+
+.collectr-import { border-bottom: 1px solid var(--border, #314359); margin-bottom: 24px; padding-bottom: 24px; }
+.collectr-import p, #collectr-preview li { overflow-wrap: anywhere; }
+.collectr-drop { width: 100%; min-height: 76px; border: 2px dashed currentColor; white-space: normal; }
+.collectr-drop.is-dragging { background: #234251; }
+#collectr-preview { max-height: 280px; overflow-y: auto; margin: 16px 0; }
+#collectr-preview ul { padding-left: 20px; }
+#collectr-preview li { margin-bottom: 10px; }
+#collectr-save:disabled { opacity: .5; cursor: not-allowed; }

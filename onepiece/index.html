@@ -10,14 +10,16 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=20261206-review3">
+  <link rel="stylesheet" href="styles.css?v=20261207-csv1">
   <script src="converter.js?v=20261206-review3" defer></script>
   <script src="card-names.js?v=20261206-review3" defer></script>
   <script src="collection-model.js?v=20261206-review3" defer></script>
   <script src="collection-data.js?v=20261206-review3" defer></script>
   <script src="card-catalog.js?v=20261206-review3" defer></script>
   <script src="app.js?v=20261206-review3" defer></script>
-  <script src="collection-app.js?v=20261206-review3" defer></script>
+  <script src="collectr-import.js?v=20261207-csv1" defer></script>
+  <script src="collection-app.js?v=20261207-csv1" defer></script>
+  <script src="collectr-app.js?v=20261207-csv1" defer></script>
   <script src="deck-app.js?v=20261206-review3" defer></script>
 </head>
 <body>
@@ -212,7 +214,7 @@
 
     <details class="local-data-note">
       <summary>Where is my data saved?</summary>
-      <p>Decks, scan imports, custom cards, and price snapshots are stored only in this browser&rsquo;s local storage on this device. They are not synced or backed up automatically, and clearing this site&rsquo;s data removes them.</p>
+      <p>Decks, Collectr CSV imports, scan imports, custom cards, and price snapshots are stored only in this browser&rsquo;s local storage on this device. They are not synced or backed up automatically, and clearing this site&rsquo;s data removes them.</p>
       <p>To back up a deck, use <strong>Export OPTCGSim</strong> or <strong>Export OPlay</strong> (they copy text to your clipboard) and paste it into a note or file. Custom card images and collection edits have no export, so record anything you want to keep. <strong>Clear local scan imports</strong> inside &ldquo;Add cards&rdquo; removes only imported batches.</p>
     </details>
   </main>
@@ -226,6 +228,15 @@
         </div>
         <button class="icon-button" id="import-close" type="button" aria-label="Close">×</button>
       </div>
+      <section class="collectr-import" aria-labelledby="collectr-title">
+        <h3 id="collectr-title">Import Collectr CSV</h3>
+        <p>Drop your complete export to compare exact printings with your collection. Only new cards and quantity increases are added. Uncertain matches stay out of owned totals; nothing is automatically removed.</p>
+        <input type="file" id="collectr-file" accept=".csv,text/csv" hidden>
+        <button type="button" class="secondary-button collectr-drop" id="collectr-drop">Drop Collectr CSV here or choose a file</button>
+        <div id="collectr-preview" role="status" aria-live="polite"></div>
+        <button type="button" class="primary-button compact-button" id="collectr-save" disabled>Add previewed changes</button>
+        <p class="local-save-note">Saved only in this browser. Watchlist and other games are excluded. Repeated exports never double-count an exact printing. Keep your CSV as a backup.</p>
+      </section>
       <form id="import-form">
         <p class="dialog-copy">Paste one card ID per line. Quantity-first lines such as <code>4 OP01-001</code> also work. Re-importing the same batch will not double-count it.</p>
         <label class="sr-only" for="import-input">Card IDs and quantities</label>

@@ -20,7 +20,7 @@ before(async () => {
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   origin = `http://127.0.0.1:${server.address().port}`;
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true, executablePath: process.env.CARD_LAB_BROWSER || undefined });
 });
 after(async () => {
   if (browser) await browser.close();
@@ -41,6 +41,50 @@ async function targetSize(page, selector) {
   assert.ok(boxes.length, `No visible controls: ${selector}`);
   for (const box of boxes) assert.ok(box.width >= 44 && box.height >= 44, `${box.label}: ${box.width} × ${box.height}, expected at least 44 × 44`);
 }
+
+test('Collectr preview, save, reload and duplicate imports work on desktop and mobile', async t => {
+  for (const width of [1440, 390]) {
+    const page = await open(t, width);
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    const csv = process.env.COLLECTR_TEST_CSV ? await fs.readFile(process.env.COLLECTR_TEST_CSV) : Buffer.from('Category,Set,Product Name,Card Number,Variance,Quantity\nOne Piece,500 Years in the Future,Gloriosa (Grandma Nyon),OP07-041,Normal,6');
+    const added = process.env.COLLECTR_TEST_CSV ? 28 : 2;
+    await page.locator('#import-open').click();
+    await page.locator('#collectr-file').setInputFiles({ name: 'collection.csv', mimeType: 'text/csv', buffer: csv });
+    await page.waitForFunction(n => document.querySelector('#collectr-preview').textContent.startsWith(`${n} copies to add`), added);
+    assert.equal(await page.locator('#collection-total').textContent(), '697');
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.locator('#collectr-save').click();
+    await page.waitForFunction(n => document.querySelector('#collection-total').textContent === String(n), 697 + added);
+    await page.reload();
+    assert.equal(await page.locator('#collection-total').textContent(), String(697 + added));
+    await page.locator('#import-open').click();
+    // Exercise the real drag/drop handler for the duplicate pass.
+    await page.locator('#collectr-drop').evaluate((node, text) => {
+      const dataTransfer = new DataTransfer(); dataTransfer.items.add(new File([text], 'reexport.csv', { type: 'text/csv' }));
+      node.dispatchEvent(new DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }));
+    }, csv.toString());
+    await page.waitForFunction(() => document.querySelector('#collectr-preview').textContent.startsWith('0 copies to add'));
+    assert(await page.locator('#collectr-save').isDisabled());
+    assert.equal(await page.locator('#collection-total').textContent(), String(697 + added));
+    assert.deepEqual(errors, []);
+  }
+});
+
+test('failed CSV persistence and malformed CSV leave collection untouched', async t => {
+  const page = await open(t);
+  await page.locator('#import-open').click();
+  const upload = text => page.locator('#collectr-file').setInputFiles({ name: 'cards.csv', mimeType: 'text/csv', buffer: Buffer.from(text) });
+  await upload('Category,Set,Product Name,Card Number,Variance,Quantity\nOne Piece,500 Years in the Future,Gloriosa (Grandma Nyon),OP07-041,Normal,6');
+  await page.waitForFunction(() => !document.querySelector('#collectr-save').disabled);
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error('Storage full'); }; });
+  await page.locator('#collectr-save').click();
+  await page.waitForFunction(() => document.querySelector('#collectr-preview').textContent.includes('Could not save'));
+  assert.equal(await page.locator('#collection-total').textContent(), '697');
+  await upload('not,a,collectr,file');
+  await page.waitForFunction(() => document.querySelector('#collectr-preview').textContent.includes('Use a Collectr CSV'));
+  assert(await page.locator('#collectr-save').isDisabled());
+  assert.equal(await page.locator('#collection-total').textContent(), '697');
+});
 test('keyboard focus remains visible on search and select controls', async t => {
   const page = await open(t);
   for (const selector of ['#collection-search', '#set-filter']) {

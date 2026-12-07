@@ -4,16 +4,15 @@ Use this file only for durable intent that is not clear from the code or commit
 message. Git history remains the source of truth. Add entries newest first and
 commit an entry with the change it describes.
 
-**All new entries go at the top of `## Entries
-
-- 2026-12-06 - Reconciled concurrent Card Lab fixes while preserving both histories.
-  Product mappings are rebuilt from verified matches (3,026 of 4,715 rows),
-  with stale IDs removed. Downloads validate before entering the cache and
-  support Windows and Linux. Imports preserve printing uncertainty and remain
-  transactional; ownership remains aggregated by playable card code.`, above the previous newest
-entry — never below the `## Entry template` section at the bottom.**
+**All new entries go at the top of `## Entries`, above the previous newest entry — never below the `## Entry template` section at the bottom.**
 
 ## Entries
+
+- 2026-12-07 - Collectr CSV imports compare printing identities and apply only
+  positive quantity differences after preview. Browser-local saved targets make
+  repeat exports idempotent and never reduce holdings. Unidentified overlaps,
+  ambiguous renames, and unsupported identities remain outside owned totals.
+  Private exports and operational guidance remain outside this repository.
 
 - 2026-12-06 - Reconciled concurrent Card Lab fixes while preserving both histories.
   Product mappings are rebuilt from verified matches (3,026 of 4,715 rows),

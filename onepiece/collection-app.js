@@ -102,7 +102,8 @@ function importedEntries() {
 
 function allCards() {
   const catalog = window.OnePieceCardCatalog?.cards || [];
-  return CollectionModel.mergeCards(OnePieceCollection.cards, importedEntries(), OPlayCardNames, catalog).concat(customCards);
+  const holdings = CollectionModel.mergeCards(OnePieceCollection.cards, importedEntries(), OPlayCardNames, catalog).concat(customCards);
+  return typeof collectrHoldings === 'function' ? collectrHoldings(holdings) : holdings;
 }
 
 function catalogCardForCode(code) {
@@ -275,7 +276,8 @@ function makeCard(card) {
     const placeholder = document.createElement('span');
     placeholder.className = 'don-placeholder';
     if (card.printingStatus === 'unconfirmed') placeholder.textContent = 'Unconfirmed printing';
-    else placeholder.innerHTML = '<strong>DON!!</strong><span>＋1000</span>';
+    else if (card.type === 'DON!!' || card.color === 'DON!!') placeholder.innerHTML = '<strong>DON!!</strong><span>＋1000</span>';
+    else placeholder.textContent = 'Artwork unavailable';
     art.append(placeholder);
   }
 
@@ -446,7 +448,8 @@ function openCardDetails(card) {
     const placeholder = document.createElement('div');
     placeholder.className = 'don-placeholder detail-don';
     if (card.printingStatus === 'unconfirmed') placeholder.textContent = 'Unconfirmed printing';
-    else placeholder.innerHTML = '<strong>DON!!</strong><span>＋1000</span>';
+    else if (card.type === 'DON!!' || card.color === 'DON!!') placeholder.innerHTML = '<strong>DON!!</strong><span>＋1000</span>';
+    else placeholder.textContent = 'Artwork unavailable';
     layout.append(placeholder);
   }
 
