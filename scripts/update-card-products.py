@@ -46,6 +46,9 @@ def main():
     path = ROOT / 'onepiece/card-catalog.js'
     source = path.read_text(encoding='utf-8')
     data = json.loads(source[source.index('{'):].rstrip(';\n'))
+    # Never let IDs from an older snapshot masquerade as verified mappings.
+    for card in data['cards']:
+        card.pop('tcgplayerProductId', None)
     matched = 0
     for card in data['cards']:
         candidates = [p for p in by_code.get(card['code'], []) if norm(p['name']) == norm(card['name'])]
@@ -60,14 +63,19 @@ def main():
     confirmed = dict(zip('OP17-039 OP08-051 OP17-045 OP17-055 OP17-056 OP17-052 OP17-054 OP17-044 OP17-042 OP17-046 OP17-049 OP17-040 OP17-048 OP17-118'.split(),
                          [712086,558079,712616,712623,712624,712621,712089,712615,712613,710541,712088,712031,710542,709836]))
     by_product = {p['productId']: p for p in products}
+    owner_only = 0
     for card in data['cards']:
         if card['id'] in confirmed:
             product = by_product[confirmed[card['id']]]
             assert any(v['name'] == 'Number' and card['code'] in v['value'] for v in product['extendedData'])
+            assert norm(product['name']) == norm(card['name'])
+            if not isinstance(card.get('tcgplayerProductId'), int):
+                owner_only += 1
             card['tcgplayerProductId'] = product['productId']
-    data['productSource'] = 'TCGCSV public TCGplayer catalog; exact code/name and set where available'
+    total_mapped = sum(isinstance(card.get('tcgplayerProductId'), int) for card in data['cards'])
+    data['productSource'] = 'TCGCSV exact code/name/set matches plus owner-confirmed product IDs'
     path.write_text('window.OnePieceCardCatalog = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
-    print(f'Exact product matches: {matched}/{len(data["cards"])}')
+    print(f'Exact code/name/set matches: {matched}; owner-confirmed additions: {owner_only}; verified total: {total_mapped}/{len(data["cards"])}')
 
 if __name__ == '__main__':
     main()

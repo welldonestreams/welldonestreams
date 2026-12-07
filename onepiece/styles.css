@@ -307,6 +307,7 @@ footer p { margin: 0 0 8px; }
 .deck-metrics strong, .deck-metrics span { display: block; }
 .deck-metrics strong { overflow: hidden; font-size: clamp(14px, 2vw, 20px); text-overflow: ellipsis; white-space: nowrap; }
 .deck-metrics span { margin-top: 3px; color: var(--muted); font-size: 9px; line-height: 1.25; }
+.deck-ownership-note { margin: -3px 0 12px; color: var(--muted); font-size: 11px; line-height: 1.45; }
 .deck-metrics .over-limit { color: var(--danger); }
 .deck-leader-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; margin: 12px 0; padding: 9px 11px; border: 1px solid rgba(255,212,121,.18); border-radius: 10px; background: rgba(49,37,16,.2); }
 .deck-leader-row > div:first-child strong, .deck-leader-row > div:first-child span { display: block; }
