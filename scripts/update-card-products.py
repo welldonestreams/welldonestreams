@@ -6,6 +6,7 @@ import concurrent.futures
 import json
 import pathlib
 import re
+import shutil
 import subprocess
 import tempfile
 import unicodedata
@@ -17,9 +18,22 @@ CACHE.mkdir(exist_ok=True)
 def fetch(route):
     path = CACHE / (route.replace('/', '-') + '.json')
     if not path.exists():
-        subprocess.run(['curl.exe', '--fail', '--silent', '--show-error', '--location',
-                        '--max-time', '45', '--retry', '2',
-                        'https://tcgcsv.com/tcgplayer/68/' + route, '-o', str(path)], check=True)
+        curl = shutil.which('curl.exe') or shutil.which('curl')
+        if not curl:
+            raise RuntimeError('Install curl before updating product mappings.')
+        # A failed/partial download must not become the next run's source cache.
+        with tempfile.NamedTemporaryFile(dir=CACHE, suffix='.json', delete=False) as handle:
+            download = pathlib.Path(handle.name)
+        try:
+            subprocess.run([curl, '--fail', '--silent', '--show-error', '--location',
+                            '--max-time', '45', '--retry', '2',
+                            'https://tcgcsv.com/tcgplayer/68/' + route, '-o', str(download)], check=True)
+            payload = json.loads(download.read_text(encoding='utf-8'))
+            if not isinstance(payload.get('results'), list):
+                raise ValueError('Product source returned no results list.')
+            download.replace(path)
+        finally:
+            download.unlink(missing_ok=True)
     return json.loads(path.read_text(encoding='utf-8'))['results']
 
 def norm(value):

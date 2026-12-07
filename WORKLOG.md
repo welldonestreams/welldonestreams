@@ -4,10 +4,22 @@ Use this file only for durable intent that is not clear from the code or commit
 message. Git history remains the source of truth. Add entries newest first and
 commit an entry with the change it describes.
 
-**All new entries go at the top of `## Entries`, above the previous newest
+**All new entries go at the top of `## Entries
+
+- 2026-12-06 - Reconciled concurrent Card Lab fixes while preserving both histories.
+  Product mappings are rebuilt from verified matches (3,026 of 4,715 rows),
+  with stale IDs removed. Downloads validate before entering the cache and
+  support Windows and Linux. Imports preserve printing uncertainty and remain
+  transactional; ownership remains aggregated by playable card code.`, above the previous newest
 entry — never below the `## Entry template` section at the bottom.**
 
 ## Entries
+
+- 2026-12-06 - Reconciled concurrent Card Lab fixes while preserving both histories.
+  Product mappings are rebuilt from verified matches (3,026 of 4,715 rows),
+  with stale IDs removed. Downloads validate before entering the cache and
+  support Windows and Linux. Imports preserve printing uncertainty and remain
+  transactional; ownership remains aggregated by playable card code.
 
 - 2026-12-05 - Audited Card Lab against the Collectr export and fixed product-ID
   shopping, shared ownership allocation, price refresh, partial imports, local
@@ -424,7 +436,13 @@ entry — never below the `## Entry template` section at the bottom.**
   `HOMELAB-HANDOFF.md` (now amended in place per the stale-contradiction
   rule), and appended its `WORKLOG.md` entry below `## Entry template` at the
   bottom of the file, which the file's own header explicitly forbids (moved to
-  the top of `## Entries`).
+  the top of `## Entries
+
+- 2026-12-06 - Reconciled concurrent Card Lab fixes while preserving both histories.
+  Product mappings are rebuilt from verified matches (3,026 of 4,715 rows),
+  with stale IDs removed. Downloads validate before entering the cache and
+  support Windows and Linux. Imports preserve printing uncertainty and remain
+  transactional; ownership remains aggregated by playable card code.`).
 
 - 2026-07-27 — Homelab: measured the disputed 1080p orphan count on the box.
   **8 files remain, so both documents were wrong** — the handoff claimed all
